@@ -6,7 +6,7 @@
 
 **Architecture:** Le Markdown reste la source de vérité. Un exporteur Python (testé avec pytest) produit des CSV importables dans des Data Tables Unreal. Un module C++ `LesHeuresCreuses` définit les structs de lignes, un sous-système de décisions (sauvegarde, invalidation) et un résolveur de fin, validés par des tests d'automatisation Unreal. Un lecteur de dialogues minimal prouve que les données s'exécutent.
 
-**Tech Stack:** Python 3.11+ et pytest (exporteur) ; Unreal Engine 5.x en C++ (module de jeu, Automation Spec, Data Tables CSV). Version exacte d'UE à confirmer par l'équipe avant la tâche 3 (hypothèse : 5.5).
+**Tech Stack:** Python 3.11+ et pytest (exporteur) ; Unreal Engine 5.x en C++ (module de jeu, Automation Spec, Data Tables CSV). Version exacte d'UE à confirmer par l'équipe avant la tâche 3 (confirmée : 5.8).
 
 **Spec:** `docs/histoire/README.md` (sommaire), `docs/histoire/05-dialogues.md` (D01–D18), `docs/histoire/14-choix-consequences.md` (registre, règles, fonction `fin`, comptes 35/629/328/72/88/1152), `docs/histoire/17-indices.md` (I01…), `docs/histoire/06-chronologie.md` (chapitres, durées).
 
@@ -41,7 +41,7 @@
 | `tools/story_export/tests/` | Tests pytest et mini-fixtures Markdown. |
 | `unreal/LesHeuresCreuses/Source/LesHeuresCreuses/Data/` | Structs de lignes (`FLHCDialogueRow`, `FLHCChapterRow`, `FLHCClueRow`). |
 | `unreal/LesHeuresCreuses/Source/LesHeuresCreuses/Narrative/` | `ULHCDecisionSubsystem`, `LHCEndingResolver`, `ULHCDialogueRunner`. |
-| `unreal/LesHeuresCreuses/Content/Data/*.csv` | CSV générés, à importer en Data Tables. |
+| `story-data/*.csv` | CSV générés, à importer en Data Tables. |
 | `unreal/LesHeuresCreuses/README.md` | Procédure d'import et de test sur le poste de l'équipe. |
 
 ---
@@ -72,11 +72,11 @@ git commit -m "feat(export): parse les dialogues D01-D18"
 
 **Files:**
 - Create: `tools/story_export/registry.py`, `tools/story_export/export.py`, `tools/story_export/tests/test_registry.py`, `tools/story_export/tests/test_export.py`
-- Output: `unreal/LesHeuresCreuses/Content/Data/DT_Dialogues.csv`, `DT_Chapters.csv`, `DT_Decisions.csv`, `DT_Clues.csv`
+- 
 
 **Interfaces:**
 - Consumes: `parse_dialogues` (Task 1).
-- Produces: `parse_decisions(text) -> list[DecisionRow(key: str, location: str, values: list[str])]` (tableau « Registre en ordre de jeu », 9 lignes) ; `parse_clues(text) -> list[ClueRow(id: str, title: str, access: str, conclusion: str, limit: str)]` (tableau « Registre » de `17-indices.md`) ; `parse_chapters(text) -> list[ChapterRow(id: str, title: str, day: str, minutes: int, decisions: str)]` (tableau « Semaine jouable » de `06-chronologie.md`) ; `write_csv(rows, path)` ; CLI `python -m tools.story_export.export --src docs/histoire --out unreal/LesHeuresCreuses/Content/Data`.
+- Produces: `parse_decisions(text) -> list[DecisionRow(key: str, location: str, values: list[str])]` (tableau « Registre en ordre de jeu », 9 lignes) ; `parse_clues(text) -> list[ClueRow(id: str, title: str, access: str, conclusion: str, limit: str)]` (tableau « Registre » de `17-indices.md`) ; `parse_chapters(text) -> list[ChapterRow(id: str, title: str, day: str, minutes: int, decisions: str)]` (tableau « Semaine jouable » de `06-chronologie.md`) ; `write_csv(rows, path)` ; CLI `python -m tools.story_export.export --src docs/histoire --out story-data`.
 - Les CSV ont une colonne `Name` (clé de ligne Unreal, unique : `D01_001`, `A`, `I01`, `CH1`), encodage UTF-8, champs entre guillemets, guillemets doublés.
 
 - [ ] **Step 1: Write failing tests** — `test_decisions_nine_keys_in_play_order`: `[r.key for r in parse_decisions(real)] == list("ABCD") + ["S","E","F","G","H"]` et `values_of("G") == ["refus","poste","argent"]` (valeurs lues entre accents graves). `test_clues_start_with_I01_papier_rose`. `test_chapters_main_part_455_minutes`: somme des minutes des 8 blocs jouables = 455.
@@ -88,7 +88,7 @@ git commit -m "feat(export): parse les dialogues D01-D18"
 - [ ] **Step 7: Commit**
 
 ```bash
-git add tools/story_export unreal/LesHeuresCreuses/Content/Data
+git add tools/story_export story-data
 git commit -m "feat(export): tables chapitres, décisions, indices et CSV Unreal"
 ```
 
