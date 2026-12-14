@@ -7,6 +7,7 @@
 
 class USpringArmComponent;
 class UCameraComponent;
+class UStaticMeshComponent;
 
 /** Gabriel : marche/course, caméra à l'épaule, suivi du secteur courant. */
 UCLASS()
@@ -36,6 +37,8 @@ public:
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USpringArmComponent> CameraBoom;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> FollowCamera;
+	/** Silhouette provisoire de Gabriel (cylindre), en attendant un vrai modèle. */
+	UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PlaceholderBody;
 
 	/** Appelé quand le secteur courant change (HUD). */
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnSectorChanged, FName);

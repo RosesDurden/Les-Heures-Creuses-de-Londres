@@ -6,6 +6,9 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "EngineUtils.h"
+#include "Components/StaticMeshComponent.h"
+#include "Navigation/LHCSectorVolume.h"
+#include "UObject/ConstructorHelpers.h"
 
 ALHCPlayerCharacter::ALHCPlayerCharacter()
 {
@@ -16,6 +19,14 @@ ALHCPlayerCharacter::ALHCPlayerCharacter()
 	Move->bOrientRotationToMovement = true;
 	Move->RotationRate = FRotator(0.f, 540.f, 0.f);
 	Move->MaxWalkSpeed = ULHCNavigationSettings::GetWalkSpeed();
+
+	PlaceholderBody = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PlaceholderBody"));
+	PlaceholderBody->SetupAttachment(RootComponent);
+	PlaceholderBody->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PlaceholderBody->SetRelativeLocation(FVector(0.f, 0.f, -90.f));
+	PlaceholderBody->SetRelativeScale3D(FVector(0.6f, 0.6f, 1.8f));
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> Cylinder(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+	if (Cylinder.Succeeded()) { PlaceholderBody->SetStaticMesh(Cylinder.Object); }
 
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
@@ -55,6 +66,14 @@ void ALHCPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 	SetRunning(bRunning);
+
+	// Secteur de départ : les débuts de chevauchement ne sont pas toujours émis au spawn.
+	TArray<AActor*> Overlapping;
+	GetOverlappingActors(Overlapping, ALHCSectorVolume::StaticClass());
+	for (AActor* A : Overlapping)
+	{
+		if (const ALHCSectorVolume* V = Cast<ALHCSectorVolume>(A)) { NotifySectorEntered(V->PlaceId); }
+	}
 }
 
 void ALHCPlayerCharacter::Tick(float DeltaSeconds)
