@@ -72,3 +72,8 @@ Unreal 5.8, module C++ existant `LesHeuresCreuses`. Données issues de `DT_Place
 
 ## Reste au constructeur
 Positions exactes des huit secteurs, forme des ponts, réglage fin des constantes de vitesse, apparence des repères, noms des acteurs et des fichiers.
+
+
+## Addendum — cinématiques (demande du 2026-12-14)
+
+Les dialogues, d'abord hors périmètre, entrent dans cette fonctionnalité sous forme de cinématiques pilotées par le code : un déclencheur dans un secteur joue une scène de `DT_Dialogues` (bandes noires, locuteur, sous-titre, caméra de plan facultative). Choix : pas de Level Sequence (non fabricable hors éditeur), lecture au rythme de la lecture (≈ 15 caractères/s, 2,5–12 s), avancer = Espace/Entrée/clic, passer = Échap. Scènes placées : D01 P2, D02 P3, D03 P4, D07 P7, D08 P1, D09 P5, D11 P6, D14 P8 (mon choix, modifiable en déplaçant les déclencheurs). Hors périmètre : voix, animation des personnages, choix de dialogue interactifs.

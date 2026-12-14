@@ -142,7 +142,25 @@ git commit -m "feat(navigation): réglages de vitesse et suivi de secteur"
 - [ ] **Step 4: Run** — Expected: PASS.
 - [ ] **Step 5: Commit** `git add unreal && git commit -m "feat(navigation): LHC.Goto, réapparition et HUD de debug"`
 
-### Task 6: Niveau L_Londres, liste de contrôle et README
+### Task 6: Cinématiques (ajout demandé après validation du design)
+
+**Files:**
+- Create: `Cutscene/LHCCutscene.h/.cpp`, `Cutscene/LHCCutsceneTrigger.h/.cpp`
+- Modify: `Navigation/LHCNavigationSettings.h/.cpp` (`DialoguesTable`), `Navigation/LHCPlayerController.h/.cpp` (lecture), `Navigation/LHCHUD.cpp` (bandes noires + sous-titres), `Tests/LHCNavigationTests.cpp`
+
+**Interfaces:**
+- Consumes: `ULHCDialogueRunner` (Narrative), `FLHCDialogueRow`, `ULHCNavigationSettings::DialoguesTable` (`/Game/Data/DT_Dialogues.DT_Dialogues`).
+- Produces: `struct FLHCCutsceneLine { FString Speaker; FText Text; bool bStage; }` ; `float LHCLineDuration(const FText&)` (= longueur / 15 s, bornée à 2,5..12 s) ; `TArray<FLHCCutsceneLine> LHCBuildCutsceneLines(UDataTable*, const FString& SceneId, const FString& Condition)` (lignes `line` et `stage`, table nulle ou scène absente : tableau vide) ; `struct FLHCCutsceneState { void Begin(TArray<FLHCCutsceneLine>); void Tick(float Dt); void Advance(); void Skip(); bool IsActive() const; const FLHCCutsceneLine* Current() const; }` ; `ALHCCutsceneTrigger` (boîte, `SceneId`, `bPlayOnce`, `ACameraActor* ShotCamera` facultative) qui appelle `ALHCPlayerController::StartCutscene(SceneId, ShotCamera)` ; pendant la lecture : mouvement et regard bloqués, bandes noires haut/bas, locuteur + sous-titre, Espace/Entrée/clic/bouton bas = ligne suivante, Échap = passer.
+
+Correspondance scène → secteur (choix d'implémentation, à ajuster dans l'éditeur par le placement des déclencheurs) : D01 P2, D02 P3, D03 P4, D07 P7, D08 P1, D09 P5, D11 P6, D14 P8. Les autres scènes (D04–D06, D10, D12, D13, D15–D18) ne sont pas placées : pas de lieu unique dans le scénario.
+
+- [ ] **Step 1: Tests** `Cutscene.Duration` (court = 2,5 s ; très long = 12 s), `Cutscene.StateFlow` (Begin 2 lignes ; Advance passe à la 2e ; Advance termine ; Skip termine ; Tick au-delà de la durée avance), `Cutscene.EmptyScene` (scène inconnue : tableau vide, `Begin` vide = inactif), `Cutscene.BuildFromTable` (table mémoire : `heading_note` ignorée, `line`/`stage` conservées dans l'ordre).
+- [ ] **Step 2: Run** — Expected: FAIL.
+- [ ] **Step 3: Implement** logique pure, déclencheur, contrôleur (`StartCutscene`, blocage d'entrées, blend caméra), HUD.
+- [ ] **Step 4: Run** — Expected: PASS.
+- [ ] **Step 5: Commit** `git add unreal && git commit -m "feat(cinematiques): scènes de dialogue déclenchées dans Londres"`
+
+### Task 7: Niveau L_Londres, liste de contrôle et README
 
 **Files:**
 - Create (éditeur) : `unreal/LesHeuresCreuses/Content/Maps/L_Londres.umap`, `Content/Data/DT_Places.uasset` (import de `story-data/DT_Places.csv` avec `LHCPlaceRow`)
