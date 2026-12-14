@@ -11,7 +11,7 @@ public class LesHeuresCreuses : ModuleRules
 		// Permet les #include "Data/..." et "Narrative/..." depuis la racine du module.
 		PublicIncludePaths.Add(ModuleDirectory);
 
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "DeveloperSettings" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "DeveloperSettings", "ProceduralMeshComponent", "Json" });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

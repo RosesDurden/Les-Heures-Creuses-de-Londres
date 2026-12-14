@@ -1,4 +1,4 @@
-"""Prépare tout ce qu'il faut pour se promener dans Londres :
+"""Prépare tout ce qu'il faut pour se promener dans le vrai Londres (OpenStreetMap) :
 importe les Data Tables, construit le niveau L_Londres, enregistre.
 
 Éditeur ouvert : Tools > Execute Python Script > Scripts/setup_londres.py
@@ -23,14 +23,8 @@ TABLES = {  # table -> structure de ligne
     "DT_Missions": "LHCMissionRow",
 }
 
-# secteur -> (X nord, Y est) en mètres ; cinématique placée dans le secteur
-SECTORS = {
-    "P8": (300, 0, "D14"), "P2": (120, 0, "D01"), "P3": (-20, 20, "D02"),
-    "P7": (-20, -180, "D07"), "P4": (-160, 160, "D03"), "P5": (-140, 400, "D09"),
-    "P6": (-320, 300, "D11"), "P1": (-1000, 700, "D08"),
-}
-BRIDGES_Y = (-120, 40, 220)
-
+REPO = os.path.normpath(os.path.join(PROJECT, "..", ".."))
+DATA_OUT = os.path.join(PROJECT, "Content", "Londres")
 
 def log(msg):
     unreal.log("[LHC setup] " + msg)
@@ -63,8 +57,20 @@ def import_tables():
     log("%d tables importées dans /Game/Data" % len(tasks))
 
 
+def fetch_london():
+    """Télécharge Londres (OpenStreetMap) si les fichiers manquent. Peut durer quelques minutes."""
+    import sys
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from tools.london_data import build
+    try:
+        build.build(DATA_OUT, log=log)
+    except Exception as exc:  # pas de réseau, quota Overpass…
+        unreal.log_error("[LHC setup] téléchargement de Londres impossible : %s" % exc)
+
+
 def cube(actors, label, cx_m, cy_m, cz_m, sx_m, sy_m, sz_m):
-    """Cube de repère : centre et taille en mètres (le cube de base fait 1 m)."""
+    """Cube : centre et taille en mètres (le cube de base fait 1 m)."""
     mesh = unreal.load_asset("/Engine/BasicShapes/Cube")
     actor = actors.spawn_actor_from_class(
         unreal.StaticMeshActor, unreal.Vector(cx_m * 100, cy_m * 100, cz_m * 100))
@@ -75,44 +81,63 @@ def cube(actors, label, cx_m, cy_m, cz_m, sx_m, sy_m, sz_m):
 
 
 def build_level():
+    import sys
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from tools.london_data.sectors import SECTORS, sector_xy
+
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
-    if not levels.new_level(MAP):
+    if unreal.EditorAssetLibrary.does_asset_exist(MAP):
+        levels.load_level(MAP)
+        for old in actors.get_all_level_actors():
+            actors.destroy_actor(old)
+    elif not levels.new_level(MAP):
         unreal.log_error("[LHC setup] impossible de créer le niveau " + MAP)
         return
 
-    # Sol : rive nord (X 70..500), rive sud (X -1200..30). La Tamise (X 30..70) est vide : on y tombe.
-    cube(actors, "Rive_Nord", 285, 250, -0.5, 430, 1300, 1)
-    cube(actors, "Rive_Sud", -585, 250, -0.5, 1230, 1300, 1)
-    for i, y in enumerate(BRIDGES_Y):
-        cube(actors, "Pont_%d" % (i + 1), 50, y, -0.5, 44, 10, 1)
-    cube(actors, "Tamise_Eau", 50, 250, -40, 60, 1300, 1)  # repère visuel sous le niveau
+    # Sol unique sous toute la ville (marge de 3 km autour des secteurs)
+    pos = [sector_xy(pid) for pid in SECTORS]
+    xs, ys = [p[0] for p in pos], [p[1] for p in pos]
+    cube(actors, "Sol", (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, -0.5,
+         max(xs) - min(xs) + 6000, max(ys) - min(ys) + 6000, 1)
 
-    # Lumières
+    # Quartiers (bâtiments, rues) et Tamise : construits au lancement du jeu depuis Content/Londres
+    for name in list(SECTORS) + ["Thames"]:
+        district = actors.spawn_actor_from_class(unreal.LHCDistrict, unreal.Vector(0, 0, 0))
+        district.set_editor_property("data_file", name + ".json")
+        district.set_actor_label("Quartier_" + name)
+
     actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 3000), unreal.Rotator(0, -45, 30))
     actors.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 3000))
     actors.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0))
 
-    # Secteurs, repères et déclencheurs de cinématiques
-    for pid, (x, y, scene) in SECTORS.items():
+    # Secteurs (volumes de 1 km de côté), cinématiques, repères
+    for pid, (label, lat, lon, scene) in SECTORS.items():
+        x, y = sector_xy(pid)
         volume = actors.spawn_actor_from_class(unreal.LHCSectorVolume, unreal.Vector(x * 100, y * 100, 0))
         volume.set_editor_property("place_id", pid)
         volume.set_actor_label("Secteur_" + pid)
-        cube(actors, "Repere_" + pid, x, y, 10, 3, 3, 20)
+        box = volume.get_component_by_class(unreal.BoxComponent)
+        if box:
+            box.set_editor_property("box_extent", unreal.Vector(50000, 50000, 20000))
+        cube(actors, "Repere_" + pid, x, y, 15, 2, 2, 30)
         trigger = actors.spawn_actor_from_class(unreal.LHCCutsceneTrigger, unreal.Vector(x * 100, (y + 20) * 100, 150))
         trigger.set_editor_property("scene_id", scene)
         trigger.set_actor_label("Cinematique_%s_%s" % (scene, pid))
-        box = trigger.get_component_by_class(unreal.BoxComponent)
-        if box:
-            box.set_editor_property("box_extent", unreal.Vector(600, 600, 300))
+        tbox = trigger.get_component_by_class(unreal.BoxComponent)
+        if tbox:
+            tbox.set_editor_property("box_extent", unreal.Vector(600, 600, 300))
 
-    # Départ au Centre, à l'écart du déclencheur D14
-    actors.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(300 * 100, -30 * 100, 100))
+    # Départ à Blackfriars, à quelques pas de la première cinématique (D01)
+    x, y = sector_xy("P2")
+    actors.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(x * 100, (y - 15) * 100, 120))
 
     levels.save_current_level()
     log("niveau %s enregistré" % MAP)
 
 
+fetch_london()
 import_tables()
 build_level()
 log("terminé : appuyez sur Play (Alt+P)")

@@ -23,7 +23,7 @@ Le niveau est assemblé dans l'éditeur (fichier `.umap`, non généré par le c
 ### Mise en place automatique (recommandé)
 Après compilation, éditeur ouvert : *Tools > Execute Python Script* → `Scripts/setup_londres.py`
 (ou, éditeur fermé : `UnrealEditor-Cmd.exe <chemin>\LesHeuresCreuses.uproject -ExecutePythonScript="<chemin>\Scripts\setup_londres.py" -unattended`).
-Le script importe les 7 Data Tables dans `/Game/Data`, construit `L_Londres` (sol, Tamise, 3 ponts, 8 secteurs, 8 cinématiques, départ au Centre) et l'enregistre. Ensuite : **Play (Alt+P)**. Relançable à volonté. Les plugins Python sont activés dans le `.uproject` (l'éditeur proposera de redémarrer la première fois).
+Le script télécharge d'abord Londres depuis OpenStreetMap (quelques minutes, une seule fois ; fichiers dans `Content/Londres/`, ignorés par git), importe les 7 Data Tables dans `/Game/Data`, construit `L_Londres` (sol, 8 secteurs sur la vraie géographie, 8 cinématiques, départ à Blackfriars) et l'enregistre. Bâtiments et rues apparaissent au lancement du jeu. Données © contributeurs OpenStreetMap (ODbL). Ensuite : **Play (Alt+P)**. Relançable à volonté. Les plugins Python sont activés dans le `.uproject` (l'éditeur proposera de redémarrer la première fois).
 
 ### Construire le niveau à la main (repli)
 1. Importer `DT_Places` et `DT_Dialogues` dans `Content/Data/` (voir plus haut ; noms exacts `DT_Places`, `DT_Dialogues`).

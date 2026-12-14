@@ -8,6 +8,7 @@
 #include "Navigation/LHCSectorVolume.h"
 #include "Navigation/LHCSectors.h"
 #include "Cutscene/LHCCutscene.h"
+#include "World/LHCGeometry.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
@@ -230,6 +231,53 @@ bool FLHCCutsceneBuild::RunTest(const FString&)
 	TestEqual(TEXT("speaker"), L[0].Speaker, FString(TEXT("Gabriel")));
 	TestFalse(TEXT("line"), L[0].bStage);
 	TestTrue(TEXT("stage"), L[1].bStage);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCGeoTriangulate, "LesHeuresCreuses.Navigation.Geometry.Triangulate", NavFlags)
+bool FLHCGeoTriangulate::RunTest(const FString&)
+{
+	TArray<int32> Idx;
+	const TArray<FVector2D> Square = { {0, 0}, {10, 0}, {10, 10}, {0, 10} };
+	TestTrue(TEXT("square"), LHCTriangulate(Square, Idx));
+	TestEqual(TEXT("square tris"), Idx.Num() / 3, 2);
+
+	// L concave, sens horaire : 4 triangles, aire conservée (75)
+	const TArray<FVector2D> L = { {0, 0}, {0, 10}, {5, 10}, {5, 5}, {10, 5}, {10, 0} };
+	TestTrue(TEXT("L"), LHCTriangulate(L, Idx));
+	TestEqual(TEXT("L tris"), Idx.Num() / 3, 4);
+	double Area = 0.0;
+	for (int32 t = 0; t < Idx.Num(); t += 3)
+	{
+		TArray<FVector2D> Tri = { L[Idx[t]], L[Idx[t + 1]], L[Idx[t + 2]] };
+		Area += LHCPolygonSignedArea(Tri);
+	}
+	TestEqual(TEXT("L area"), Area, 75.0);
+
+	TestFalse(TEXT("degenerate"), LHCTriangulate({ {0, 0}, {1, 1} }, Idx));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCGeoBuilding, "LesHeuresCreuses.Navigation.Geometry.BuildingAndRibbon", NavFlags)
+bool FLHCGeoBuilding::RunTest(const FString&)
+{
+	FLHCMeshData M;
+	LHCAppendBuilding(M, { {0, 0}, {1000, 0}, {1000, 1000}, {0, 1000} }, 900.f);
+	TestEqual(TEXT("walls + roof"), M.NumTriangles(), 4 * 2 + 2);
+	// Normales sortantes : chaque face de mur regarde loin du centre ; le toit regarde vers le haut.
+	bool bOutward = true;
+	for (int32 i = 0; i + 2 < M.Vertices.Num(); i += 3)
+	{
+		const FVector N = FVector::CrossProduct(M.Vertices[i + 1] - M.Vertices[i], M.Vertices[i + 2] - M.Vertices[i]).GetSafeNormal();
+		const FVector Centroid = (M.Vertices[i] + M.Vertices[i + 1] + M.Vertices[i + 2]) / 3.0;
+		const FVector FromCenter = Centroid - FVector(500, 500, 450);
+		if (FVector::DotProduct(N, FromCenter) <= 0.0) { bOutward = false; }
+	}
+	TestTrue(TEXT("outward faces"), bOutward);
+
+	FLHCMeshData R;
+	LHCAppendRibbon(R, { {0, 0}, {1000, 0}, {1000, 1000} }, 600.f, 3.f);
+	TestEqual(TEXT("ribbon tris"), R.NumTriangles(), 4);
 	return true;
 }
 
