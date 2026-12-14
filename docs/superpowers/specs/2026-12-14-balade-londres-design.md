@@ -1,6 +1,6 @@
 # Balade libre dans Londres : prototype jouable · Design
 
-*Version courte. Statut : à approuver.*
+*Version courte. Statut : approuvé (2026-12-14).*
 
 ## Intention
 Pouvoir se promener librement dans un Londres en volumes simples, à la troisième personne, pour **sentir la structure du monde** (distances, enchaînement des quartiers, rythme des trajets) avant d'investir dans de vrais décors. Ce n'est pas encore le jeu : il n'y a ni dialogue, ni enquête, ni choix.
