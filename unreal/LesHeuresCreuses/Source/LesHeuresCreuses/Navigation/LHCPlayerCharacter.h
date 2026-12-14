@@ -25,6 +25,11 @@ public:
 	FName GetCurrentSector() const { return SectorTracker.Current(); }
 
 	/** Chute hors du monde : retour au dernier secteur visité au lieu de la destruction. */
+	virtual void BeginPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** Chute hors du monde : retour au dernier secteur visité au lieu de la destruction. */
+	void RespawnAtLastSector();
 	virtual void FellOutOfWorld(const UDamageType& DmgType) override;
 
 	FLHCSectorTracker SectorTracker;

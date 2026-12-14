@@ -51,7 +51,24 @@ void ALHCPlayerCharacter::NotifySectorLeft(FName Id)
 	}
 }
 
+void ALHCPlayerCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	SetRunning(bRunning);
+}
+
+void ALHCPlayerCharacter::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (GetActorLocation().Z < GetDefault<ULHCNavigationSettings>()->FallResetZ) { RespawnAtLastSector(); }
+}
+
 void ALHCPlayerCharacter::FellOutOfWorld(const UDamageType& DmgType)
+{
+	RespawnAtLastSector();
+}
+
+void ALHCPlayerCharacter::RespawnAtLastSector()
 {
 	UWorld* World = GetWorld();
 	if (!World) { return; }
@@ -62,9 +79,9 @@ void ALHCPlayerCharacter::FellOutOfWorld(const UDamageType& DmgType)
 	if (!Target && Volumes.Num() > 0) { Target = Volumes[0]; }
 	if (!Target)
 	{
-		Super::FellOutOfWorld(DmgType);
+		UE_LOG(LogTemp, Warning, TEXT("Aucun LHCSectorVolume dans le niveau : retour impossible"));
 		return;
 	}
 	GetCharacterMovement()->StopMovementImmediately();
-	TeleportTo(Target->GetActorLocation() + FVector(0.f, 0.f, 200.f), GetActorRotation());
+	LHCTeleportAboveSector(this, Target);
 }

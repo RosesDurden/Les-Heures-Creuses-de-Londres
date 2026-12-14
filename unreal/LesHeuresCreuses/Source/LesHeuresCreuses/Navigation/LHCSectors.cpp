@@ -17,14 +17,14 @@ FName LHCSectors::Normalize(const FString& Raw)
 void FLHCSectorTracker::Enter(FName Id)
 {
 	if (!LHCSectors::AllIds().Contains(Id)) { return; }
-	Stack.Remove(Id);
-	Stack.Add(Id);
+	Stack.Add(Id); // un secteur en plusieurs volumes : une entrée par volume
 	Last = Id;
 }
 
 void FLHCSectorTracker::Leave(FName Id)
 {
-	Stack.Remove(Id);
+	const int32 Found = Stack.FindLast(Id);
+	if (Found != INDEX_NONE) { Stack.RemoveAt(Found); }
 	if (Stack.Num() > 0) { Last = Stack.Last(); }
 }
 

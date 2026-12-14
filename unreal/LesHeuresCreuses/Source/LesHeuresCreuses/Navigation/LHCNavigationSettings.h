@@ -11,8 +11,10 @@ class LESHEURESCREUSES_API ULHCNavigationSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(Config, EditAnywhere, Category = "Vitesses") float WalkSpeed = 200.f;
-	UPROPERTY(Config, EditAnywhere, Category = "Vitesses") float RunSpeed = 450.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Vitesses", meta = (ClampMin = "50", ClampMax = "600")) float WalkSpeed = 200.f;
+	UPROPERTY(Config, EditAnywhere, Category = "Vitesses", meta = (ClampMin = "100", ClampMax = "1200")) float RunSpeed = 450.f;
+	/** Sous cette altitude (cm), Gabriel est ramené au dernier secteur visité. */
+	UPROPERTY(Config, EditAnywhere, Category = "Vitesses") float FallResetZ = -2000.f;
 	UPROPERTY(Config, EditAnywhere, Category = "Données") FSoftObjectPath PlacesTable = FSoftObjectPath(TEXT("/Game/Data/DT_Places.DT_Places"));
 	UPROPERTY(Config, EditAnywhere, Category = "Données") FSoftObjectPath DialoguesTable = FSoftObjectPath(TEXT("/Game/Data/DT_Dialogues.DT_Dialogues"));
 

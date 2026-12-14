@@ -96,5 +96,5 @@ void ALHCHUD::DrawCutscene()
 		else { Current = Candidate; }
 	}
 	Flush();
-	DrawText(TEXT("Espace : suite   |   Échap : passer"), FLinearColor(1.f, 1.f, 1.f, 0.5f), X, Canvas->ClipY - Bar + 10.f, GEngine->GetSmallFont(), 1.f);
+	DrawText(TEXT("Espace : suite   |   Tab / Échap : passer"), FLinearColor(1.f, 1.f, 1.f, 0.5f), X, Canvas->ClipY - Bar + 10.f, GEngine->GetSmallFont(), 1.f);
 }

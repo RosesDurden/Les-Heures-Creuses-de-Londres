@@ -84,7 +84,8 @@ void ALHCPlayerController::SetupInputComponent()
 	{
 		Mapping->MapKey(AdvanceAction, Key);
 	}
-	Mapping->MapKey(SkipAction, EKeys::Escape);
+	Mapping->MapKey(SkipAction, EKeys::Escape); // arrête le PIE : Tab sert aussi à passer
+	Mapping->MapKey(SkipAction, EKeys::Tab);
 	Mapping->MapKey(SkipAction, EKeys::Gamepad_Special_Right);
 
 	if (ULocalPlayer* LP = GetLocalPlayer())

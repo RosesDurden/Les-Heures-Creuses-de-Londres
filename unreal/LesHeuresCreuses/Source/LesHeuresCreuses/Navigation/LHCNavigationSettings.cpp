@@ -3,7 +3,7 @@
 void ULHCNavigationSettings::ClampSpeeds(float& Walk, float& Run)
 {
 	Walk = FMath::Clamp(Walk, 50.f, 600.f);
-	Run = FMath::Max(Run, Walk + 50.f);
+	Run = FMath::Clamp(Run, Walk + 50.f, 1200.f);
 }
 
 float ULHCNavigationSettings::GetWalkSpeed()

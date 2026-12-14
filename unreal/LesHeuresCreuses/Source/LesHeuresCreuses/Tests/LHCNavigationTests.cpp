@@ -38,10 +38,10 @@ namespace
 			R.Text = FText::FromString(Text);
 			T->AddRow(FName(Name), R);
 		};
-		Add("a", "D01", 1, TEXT("heading_note"), TEXT(""), TEXT("Prologue."));
-		Add("b", "D01", 2, TEXT("line"), TEXT("Gabriel"), TEXT("Bonsoir."));
-		Add("c", "D01", 3, TEXT("stage"), TEXT(""), TEXT("Il ferme la porte."));
-		Add("d", "D02", 1, TEXT("line"), TEXT("Kit"), TEXT("Autre scène."));
+		Add(TEXT("a"), TEXT("D01"), 1, TEXT("heading_note"), TEXT(""), TEXT("Prologue."));
+		Add(TEXT("b"), TEXT("D01"), 2, TEXT("line"), TEXT("Gabriel"), TEXT("Bonsoir."));
+		Add(TEXT("c"), TEXT("D01"), 3, TEXT("stage"), TEXT(""), TEXT("Il ferme la porte."));
+		Add(TEXT("d"), TEXT("D02"), 1, TEXT("line"), TEXT("Kit"), TEXT("Autre scène."));
 		return T;
 	}
 }

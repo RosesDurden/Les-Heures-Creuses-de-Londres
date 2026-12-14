@@ -16,6 +16,22 @@ ALHCSectorVolume* LHCFindSector(const TArray<ALHCSectorVolume*>& Volumes, FName 
 	return nullptr;
 }
 
+bool LHCTeleportAboveSector(ACharacter* Character, const ALHCSectorVolume* Sector)
+{
+	if (!Character || !Sector || !Character->GetWorld()) { return false; }
+	const FVector Center = Sector->GetActorLocation();
+	FVector Dest = Center + FVector(0.f, 0.f, 150.f);
+	FHitResult Hit;
+	const FVector Top = Center + FVector(0.f, 0.f, 3000.f);
+	const FVector Bottom = Center - FVector(0.f, 0.f, 3000.f);
+	if (Character->GetWorld()->LineTraceSingleByChannel(Hit, Top, Bottom, ECC_Visibility))
+	{
+		Dest = Hit.ImpactPoint + FVector(0.f, 0.f, Character->GetSimpleCollisionHalfHeight() + 20.f);
+	}
+	if (Character->TeleportTo(Dest, Character->GetActorRotation())) { return true; }
+	return Character->TeleportTo(Dest, Character->GetActorRotation(), false, true);
+}
+
 FName LHCParseGotoArgument(const TArray<FString>& Args)
 {
 	return Args.Num() > 0 ? LHCSectors::Normalize(Args[0]) : NAME_None;
@@ -39,12 +55,15 @@ static void LHCGoto(const TArray<FString>& Args, UWorld* World)
 	for (TActorIterator<ALHCSectorVolume> It(World); It; ++It) { Volumes.Add(*It); }
 	ALHCSectorVolume* Target = LHCFindSector(Volumes, Id);
 	ALHCPlayerCharacter* Player = Cast<ALHCPlayerCharacter>(UGameplayStatics::GetPlayerCharacter(World, 0));
-	if (!Target || !Player)
+	if (!Target)
 	{
-		Report(FString::Printf(TEXT("Secteur inconnu : %s"), *Raw));
+		Report(FString::Printf(TEXT("Aucun LHCSectorVolume %s dans le niveau"), *Id.ToString()));
 		return;
 	}
-	Player->TeleportTo(Target->GetActorLocation() + FVector(0.f, 0.f, 100.f), Player->GetActorRotation());
+	if (!Player || !LHCTeleportAboveSector(Player, Target))
+	{
+		Report(FString::Printf(TEXT("Téléportation vers %s impossible"), *Id.ToString()));
+	}
 }
 
 static FAutoConsoleCommandWithWorldAndArgs GLHCGotoCommand(

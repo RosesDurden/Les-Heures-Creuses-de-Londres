@@ -45,5 +45,5 @@ Le niveau est assemblé dans l'éditeur (fichier `.umap`, non généré par le c
 - Entrer dans un secteur affiche le bandeau 4 s (nom + action lus dans `DT_Places`) ; bandeau rouge = identifiant absent de la table.
 - Console (touche `²`) : `LHC.Goto p3` téléporte ; `LHC.Goto p9` affiche « Secteur inconnu ».
 - Sauter dans la Tamise sous le niveau / sortir du sol : retour au dernier secteur visité.
-- Traverser un déclencheur : bandes noires, locuteur + sous-titre ; Espace/Entrée/clic = suite, Échap = passer ; une seule lecture par déclencheur.
+- Traverser un déclencheur : bandes noires, locuteur + sous-titre ; Espace/Entrée/clic = suite, Tab = passer (Échap ferme la partie en PIE, mais passe en jeu packagé) ; une seule lecture par déclencheur.
 - Vitesses réglables : *Project Settings > Game > Les Heures creuses - Balade*.
