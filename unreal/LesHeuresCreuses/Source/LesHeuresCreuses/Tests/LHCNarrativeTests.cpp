@@ -1,5 +1,7 @@
 #include "Misc/AutomationTest.h"
 #include "Engine/DataTable.h"
+#include "Engine/GameInstance.h"
+#include "UObject/StrongObjectPtr.h"
 #include "Data/LHCRows.h"
 #include "Narrative/LHCDecisionSubsystem.h"
 #include "Narrative/LHCDialogueRunner.h"
@@ -19,6 +21,20 @@ namespace
 		R.E = FName(E); R.F = FName(F); R.G = FName(G); R.H = FName(H);
 		return R;
 	}
+
+	/** ULHCDecisionSubsystem a pour ClassWithin UGameInstance : il faut une GameInstance comme Outer. */
+	struct FSubsystemFixture
+	{
+		TStrongObjectPtr<UGameInstance> GameInstance;
+		TStrongObjectPtr<ULHCDecisionSubsystem> Subsystem;
+
+		FSubsystemFixture()
+		{
+			GameInstance.Reset(NewObject<UGameInstance>(GetTransientPackage()));
+			Subsystem.Reset(NewObject<ULHCDecisionSubsystem>(GameInstance.Get()));
+		}
+		ULHCDecisionSubsystem* Get() const { return Subsystem.Get(); }
+	};
 
 	void FillAll(ULHCDecisionSubsystem* Sub)
 	{
@@ -85,7 +101,8 @@ bool FLHCEndingDistributionTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCDecisionValidationTest, "LesHeuresCreuses.Decisions.RejectsUnknownValue", Flags)
 bool FLHCDecisionValidationTest::RunTest(const FString&)
 {
-	ULHCDecisionSubsystem* Sub = NewObject<ULHCDecisionSubsystem>();
+	FSubsystemFixture Fixture;
+	ULHCDecisionSubsystem* Sub = Fixture.Get();
 	TestFalse(TEXT("valeur hors liste"), Sub->SetDecision("G", "peut-être"));
 	TestEqual(TEXT("état inchangé"), Sub->GetDecision("G"), FName(NAME_None));
 	TestFalse(TEXT("clé inconnue"), Sub->SetDecision("Z", "kit"));
@@ -96,7 +113,8 @@ bool FLHCDecisionValidationTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCDecisionEndingGateTest, "LesHeuresCreuses.Decisions.NoEndingBeforeH", Flags)
 bool FLHCDecisionEndingGateTest::RunTest(const FString&)
 {
-	ULHCDecisionSubsystem* Sub = NewObject<ULHCDecisionSubsystem>();
+	FSubsystemFixture Fixture;
+	ULHCDecisionSubsystem* Sub = Fixture.Get();
 	FillAll(Sub);
 	Sub->RewindToChapter(5); // efface H
 	ELHCEnding Ending;
@@ -109,7 +127,8 @@ bool FLHCDecisionEndingGateTest::RunTest(const FString&)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCDecisionRewindTest, "LesHeuresCreuses.Decisions.RewindAndConfirmedChoice", Flags)
 bool FLHCDecisionRewindTest::RunTest(const FString&)
 {
-	ULHCDecisionSubsystem* Sub = NewObject<ULHCDecisionSubsystem>();
+	FSubsystemFixture Fixture;
+	ULHCDecisionSubsystem* Sub = Fixture.Get();
 	FillAll(Sub);
 	TestFalse(TEXT("choix confirmé non écrasé"), Sub->SetDecision("D", "report"));
 	TestEqual(TEXT("D conservé"), Sub->GetDecision("D"), FName("parler"));
