@@ -114,6 +114,57 @@ void LHCAppendBuilding(FLHCMeshData& Mesh, const TArray<FVector2D>& Footprint, f
 	}
 }
 
+void LHCAppendFrustum(FLHCMeshData& Mesh, const TArray<FVector2D>& InBottom, const TArray<FVector2D>& InTop, float Z0, float Z1)
+{
+	const int32 N = InBottom.Num();
+	if (N < 3 || InTop.Num() != N) { return; }
+	TArray<FVector2D> B = InBottom, T = InTop;
+	if (LHCPolygonSignedArea(B) < 0.0) { Algo::Reverse(B); Algo::Reverse(T); }
+
+	FVector2D Center = FVector2D::ZeroVector;
+	for (const FVector2D& P : B) { Center += P; }
+	Center /= N;
+
+	for (int32 i = 0; i < N; ++i)
+	{
+		const int32 j = (i + 1) % N;
+		const FVector A0(B[i].X, B[i].Y, Z0), B0(B[j].X, B[j].Y, Z0);
+		const FVector A1(T[i].X, T[i].Y, Z1), B1(T[j].X, T[j].Y, Z1);
+		const FVector2D Mid = (B[i] + B[j]) * 0.5;
+		const FVector Out(Mid.X - Center.X, Mid.Y - Center.Y, 0.0);
+		FVector Normal = FVector::CrossProduct(B0 - A0, A1 - A0);
+		if (Normal.IsNearlyZero()) { Normal = FVector::CrossProduct(B0 - A0, B1 - A0); }
+		Normal = Normal.GetSafeNormal();
+		if (FVector::DotProduct(Normal, Out) < 0.0) { Normal = -Normal; }
+		AddTriangle(Mesh, A0, B0, B1, Normal);
+		AddTriangle(Mesh, A0, B1, A1, Normal);
+	}
+	TArray<int32> Cap;
+	if (LHCTriangulate(T, Cap) && FMath::Abs(LHCPolygonSignedArea(T)) > 1.0)
+	{
+		for (int32 t = 0; t + 2 < Cap.Num(); t += 3)
+		{
+			AddTriangle(Mesh, FVector(T[Cap[t]].X, T[Cap[t]].Y, Z1), FVector(T[Cap[t + 1]].X, T[Cap[t + 1]].Y, Z1),
+				FVector(T[Cap[t + 2]].X, T[Cap[t + 2]].Y, Z1), FVector::UpVector);
+		}
+	}
+}
+
+void LHCAppendBox8(FLHCMeshData& Mesh, const FVector (&V)[8])
+{
+	static const int32 Faces[6][4] = { {0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 4, 5}, {2, 3, 6, 7}, {0, 2, 4, 6}, {1, 3, 5, 7} };
+	FVector Center = FVector::ZeroVector;
+	for (const FVector& P : V) { Center += P; }
+	Center /= 8.0;
+	for (const auto& F : Faces)
+	{
+		const FVector FaceCenter = (V[F[0]] + V[F[1]] + V[F[2]] + V[F[3]]) * 0.25;
+		const FVector Out = (FaceCenter - Center).GetSafeNormal();
+		AddTriangle(Mesh, V[F[0]], V[F[1]], V[F[2]], Out);
+		AddTriangle(Mesh, V[F[1]], V[F[3]], V[F[2]], Out);
+	}
+}
+
 void LHCAppendRibbon(FLHCMeshData& Mesh, const TArray<FVector2D>& Line, float WidthCm, float ZCm)
 {
 	const double Half = WidthCm * 0.5;

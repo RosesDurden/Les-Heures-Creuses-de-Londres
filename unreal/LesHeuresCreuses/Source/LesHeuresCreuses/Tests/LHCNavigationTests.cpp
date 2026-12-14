@@ -8,6 +8,7 @@
 #include "Navigation/LHCSectorVolume.h"
 #include "Navigation/LHCSectors.h"
 #include "Cutscene/LHCCutscene.h"
+#include "World/LHCCityStreamer.h"
 #include "World/LHCGeometry.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -278,6 +279,46 @@ bool FLHCGeoBuilding::RunTest(const FString&)
 	FLHCMeshData R;
 	LHCAppendRibbon(R, { {0, 0}, {1000, 0}, {1000, 1000} }, 600.f, 3.f);
 	TestEqual(TEXT("ribbon tris"), R.NumTriangles(), 4);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCGeoFrustum, "LesHeuresCreuses.Navigation.Geometry.FrustumAndBox8", NavFlags)
+bool FLHCGeoFrustum::RunTest(const FString&)
+{
+	FLHCMeshData M;
+	const TArray<FVector2D> Base = { {0, 0}, {1000, 0}, {1000, 1000}, {0, 1000} };
+	const TArray<FVector2D> Top = { {400, 400}, {600, 400}, {600, 600}, {400, 600} };
+	LHCAppendFrustum(M, Base, Top, 0.f, 5000.f);
+	TestEqual(TEXT("4 walls x2 + cap 2"), M.NumTriangles(), 10);
+	for (int32 i = 0; i + 2 < M.Vertices.Num(); i += 3)
+	{
+		const FVector N = FVector::CrossProduct(M.Vertices[i + 1] - M.Vertices[i], M.Vertices[i + 2] - M.Vertices[i]);
+		const FVector C = (M.Vertices[i] + M.Vertices[i + 1] + M.Vertices[i + 2]) / 3.0 - FVector(500, 500, 2500);
+		TestTrue(TEXT("outward"), FVector::DotProduct(N, C) > 0.0);
+	}
+
+	FLHCMeshData Pyramid;
+	const TArray<FVector2D> Tip = { {500, 500}, {500, 500}, {500, 500}, {500, 500} };
+	LHCAppendFrustum(Pyramid, Base, Tip, 0.f, 5000.f);
+	TestEqual(TEXT("no cap on a point"), Pyramid.NumTriangles(), 8);
+
+	const FVector Box[8] = { {0, 0, 0}, {0, 0, 100}, {0, 100, 0}, {0, 100, 100}, {100, 0, 0}, {100, 0, 100}, {100, 100, 0}, {100, 100, 100} };
+	FLHCMeshData B;
+	LHCAppendBox8(B, Box);
+	TestEqual(TEXT("box8"), B.NumTriangles(), 12);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCStreamerTiles, "LesHeuresCreuses.Navigation.Streamer.TileMath", NavFlags)
+bool FLHCStreamerTiles::RunTest(const FString&)
+{
+	TestTrue(TEXT("origin"), ALHCCityStreamer::TileOf(FVector(0, 0, 0)) == FIntPoint(0, 0));
+	TestTrue(TEXT("negative"), ALHCCityStreamer::TileOf(FVector(-100, 50000, 0)) == FIntPoint(-1, 1));
+	FIntPoint T;
+	TestTrue(TEXT("parse"), ALHCCityStreamer::ParseTileName(TEXT("T_-3_12.json"), T));
+	TestTrue(TEXT("parsed"), T == FIntPoint(-3, 12));
+	TestFalse(TEXT("reject"), ALHCCityStreamer::ParseTileName(TEXT("Thames.json"), T));
+	TestFalse(TEXT("reject2"), ALHCCityStreamer::ParseTileName(TEXT("T_a_b.json"), T));
 	return true;
 }
 

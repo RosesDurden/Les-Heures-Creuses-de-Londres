@@ -53,7 +53,7 @@ bool ALHCDistrict::Build()
 	TSharedPtr<FJsonObject> Root;
 	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root) || !Root.IsValid()) { return false; }
 
-	FLHCMeshData Buildings, Roads, Water;
+	FLHCMeshData Buildings, Roads, Water, Landmarks;
 	const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
 
 	if (Root->TryGetArrayField(TEXT("buildings"), Items))
@@ -65,6 +65,43 @@ bool ALHCDistrict::Build()
 			if (B.IsValid() && ReadLine(B, Footprint))
 			{
 				LHCAppendBuilding(Buildings, Footprint, B->GetNumberField(TEXT("h")) * MToCm);
+			}
+		}
+	}
+	if (Root->TryGetArrayField(TEXT("prims"), Items))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Items)
+		{
+			const TSharedPtr<FJsonObject> P = V->AsObject();
+			if (!P.IsValid()) { continue; }
+			const FString Kind = P->GetStringField(TEXT("k"));
+			if (Kind == TEXT("frustum"))
+			{
+				auto Poly = [&](const TCHAR* Field)
+				{
+					TArray<FVector2D> Out;
+					for (const TSharedPtr<FJsonValue>& Pt : P->GetArrayField(Field))
+					{
+						const TArray<TSharedPtr<FJsonValue>>& XY = Pt->AsArray();
+						if (XY.Num() >= 2) { Out.Add(FVector2D(XY[0]->AsNumber() * MToCm, XY[1]->AsNumber() * MToCm)); }
+					}
+					return Out;
+				};
+				LHCAppendFrustum(Landmarks, Poly(TEXT("b")), Poly(TEXT("t")),
+					P->GetNumberField(TEXT("z0")) * MToCm, P->GetNumberField(TEXT("z1")) * MToCm);
+			}
+			else if (Kind == TEXT("box8"))
+			{
+				const TArray<TSharedPtr<FJsonValue>>& Vs = P->GetArrayField(TEXT("v"));
+				if (Vs.Num() != 8) { continue; }
+				FVector Corners[8];
+				for (int32 i = 0; i < 8; ++i)
+				{
+					const TArray<TSharedPtr<FJsonValue>>& XYZ = Vs[i]->AsArray();
+					if (XYZ.Num() < 3) { break; }
+					Corners[i] = FVector(XYZ[0]->AsNumber(), XYZ[1]->AsNumber(), XYZ[2]->AsNumber()) * MToCm;
+				}
+				LHCAppendBox8(Landmarks, Corners);
 			}
 		}
 	}
@@ -97,6 +134,7 @@ bool ALHCDistrict::Build()
 		++Section;
 	};
 	Add(Buildings, FLinearColor(0.55f, 0.50f, 0.45f), true);
+	Add(Landmarks, FLinearColor(0.72f, 0.68f, 0.60f), true);
 	Add(Roads, FLinearColor(0.06f, 0.06f, 0.07f), false);
 	Add(Water, FLinearColor(0.05f, 0.18f, 0.40f), false);
 	return Section > 0;

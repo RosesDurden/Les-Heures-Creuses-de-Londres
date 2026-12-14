@@ -25,5 +25,11 @@ LESHEURESCREUSES_API bool LHCTriangulate(const TArray<FVector2D>& Poly, TArray<i
 /** Bâtiment extrudé : murs + toit plat. Contour en cm, hauteur en cm. */
 LESHEURESCREUSES_API void LHCAppendBuilding(FLHCMeshData& Mesh, const TArray<FVector2D>& Footprint, float HeightCm);
 
+/** Tronc de volume entre deux contours de même nombre de points (bas à Z0, haut à Z1), toit fermé. Unités : cm. */
+LESHEURESCREUSES_API void LHCAppendFrustum(FLHCMeshData& Mesh, const TArray<FVector2D>& Bottom, const TArray<FVector2D>& Top, float Z0, float Z1);
+
+/** Parallélépipède quelconque défini par 8 sommets (indice = a*4 + b*2 + c). */
+LESHEURESCREUSES_API void LHCAppendBox8(FLHCMeshData& Mesh, const FVector (&V)[8]);
+
 /** Ruban plat le long d'une polyligne (rues, fleuve). Largeur et altitude en cm. */
 LESHEURESCREUSES_API void LHCAppendRibbon(FLHCMeshData& Mesh, const TArray<FVector2D>& Line, float WidthCm, float ZCm);

@@ -102,11 +102,12 @@ def build_level():
     cube(actors, "Sol", (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, -0.5,
          max(xs) - min(xs) + 6000, max(ys) - min(ys) + 6000, 1)
 
-    # Quartiers (bâtiments, rues) et Tamise : construits au lancement du jeu depuis Content/Londres
-    for name in list(SECTORS) + ["Thames"]:
+    # Londres : tuiles chargées autour du joueur, Tamise et monuments toujours présents
+    actors.spawn_actor_from_class(unreal.LHCCityStreamer, unreal.Vector(0, 0, 0)).set_actor_label("Londres_Tuiles")
+    for name in ("Thames", "Landmarks"):
         district = actors.spawn_actor_from_class(unreal.LHCDistrict, unreal.Vector(0, 0, 0))
         district.set_editor_property("data_file", name + ".json")
-        district.set_actor_label("Quartier_" + name)
+        district.set_actor_label("Londres_" + name)
 
     actors.spawn_actor_from_class(unreal.DirectionalLight, unreal.Vector(0, 0, 3000), unreal.Rotator(0, -45, 30))
     actors.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 3000))
