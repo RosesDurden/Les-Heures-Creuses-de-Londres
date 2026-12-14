@@ -33,6 +33,30 @@ namespace
 	}
 }
 
+namespace
+{
+	bool IsKnownTrace(FName Trace)
+	{
+		static const TArray<FName> Known = {"FACADE", "LACETS", "ATELIER", "CADRE"};
+		return Known.Contains(Trace);
+	}
+}
+
+bool ULHCDecisionSubsystem::MarkTrace(FName Trace)
+{
+	if (!IsKnownTrace(Trace))
+	{
+		return false;
+	}
+	Traces.Add(Trace);
+	return true;
+}
+
+bool ULHCDecisionSubsystem::HasTrace(FName Trace) const
+{
+	return Traces.Contains(Trace);
+}
+
 const TArray<FName>* ULHCDecisionSubsystem::AllowedValues(FName Key)
 {
 	const FDecisionSpec* Spec = Find(Key);
@@ -102,6 +126,7 @@ bool ULHCDecisionSubsystem::SaveToSlot(const FString& SlotName) const
 		return false;
 	}
 	Save->Decisions = Values;
+	Save->Traces = Traces;
 	return UGameplayStatics::SaveGameToSlot(Save, SlotName, 0);
 }
 
@@ -113,6 +138,11 @@ bool ULHCDecisionSubsystem::LoadFromSlot(const FString& SlotName)
 		return false;
 	}
 	Values.Reset();
+	Traces.Reset();
+	for (const FName& Trace : Save->Traces)
+	{
+		MarkTrace(Trace); // ignore les noms inconnus
+	}
 	for (const TPair<FName, FName>& Pair : Save->Decisions)
 	{
 		SetDecision(Pair.Key, Pair.Value); // valide chaque entrée

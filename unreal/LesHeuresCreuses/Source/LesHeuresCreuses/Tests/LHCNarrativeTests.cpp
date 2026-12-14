@@ -145,6 +145,27 @@ bool FLHCDecisionRewindTest::RunTest(const FString&)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCTraceTest, "LesHeuresCreuses.Decisions.TracesNeverChangeEnding", Flags)
+bool FLHCTraceTest::RunTest(const FString&)
+{
+	FSubsystemFixture Fixture;
+	ULHCDecisionSubsystem* Sub = Fixture.Get();
+	FillAll(Sub);
+	ELHCEnding Before, After;
+	TestTrue(TEXT("fin avant"), Sub->TryResolveEnding(Before));
+
+	TestFalse(TEXT("trace inconnue"), Sub->MarkTrace("INCONNUE"));
+	TestFalse(TEXT("pas de trace par défaut"), Sub->HasTrace("FACADE"));
+	for (const TCHAR* Trace : {TEXT("FACADE"), TEXT("LACETS"), TEXT("ATELIER"), TEXT("CADRE")})
+	{
+		TestTrue(Trace, Sub->MarkTrace(FName(Trace)));
+		TestTrue(Trace, Sub->HasTrace(FName(Trace)));
+	}
+	TestTrue(TEXT("fin après"), Sub->TryResolveEnding(After));
+	TestEqual(TEXT("la fin ne change pas"), (int32)After, (int32)Before);
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FLHCDialogueRunnerTest, "LesHeuresCreuses.Dialogue.BranchFiltering", Flags)
 bool FLHCDialogueRunnerTest::RunTest(const FString&)
 {

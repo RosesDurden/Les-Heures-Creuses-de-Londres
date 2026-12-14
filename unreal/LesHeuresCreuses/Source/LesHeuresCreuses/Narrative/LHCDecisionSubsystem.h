@@ -13,6 +13,7 @@ class LESHEURESCREUSES_API ULHCSaveGame : public USaveGame
 
 public:
 	UPROPERTY(SaveGame) TMap<FName, FName> Decisions;
+	UPROPERTY(SaveGame) TSet<FName> Traces;
 };
 
 UCLASS()
@@ -41,6 +42,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "LesHeuresCreuses")
 	void RewindToChapter(int32 Chapter);
 
+	/** Drapeaux des histoires secondaires (FACADE, LACETS, ATELIER, CADRE). Mise en scène seulement :
+	 *  ils n'entrent jamais dans la résolution de la fin. Faux si le nom est inconnu. */
+	UFUNCTION(BlueprintCallable, Category = "LesHeuresCreuses")
+	bool MarkTrace(FName Trace);
+
+	UFUNCTION(BlueprintPure, Category = "LesHeuresCreuses")
+	bool HasTrace(FName Trace) const;
+
 	/** Faux tant que les neuf décisions, H comprise, ne sont pas confirmées. */
 	UFUNCTION(BlueprintCallable, Category = "LesHeuresCreuses")
 	bool TryResolveEnding(ELHCEnding& OutEnding) const;
@@ -53,4 +62,5 @@ public:
 
 private:
 	UPROPERTY() TMap<FName, FName> Values;
+	UPROPERTY() TSet<FName> Traces;
 };

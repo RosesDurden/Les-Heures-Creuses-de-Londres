@@ -17,7 +17,8 @@ def test_csv_roundtrip_with_comma_quote_and_newline(tmp_path):
 
 def test_export_all_names_unique_and_counts(tmp_path):
     export_all(DOCS, tmp_path)
-    for name in ("DT_Dialogues", "DT_Chapters", "DT_Decisions", "DT_Clues"):
+    for name in ("DT_Dialogues", "DT_Chapters", "DT_Decisions", "DT_Clues",
+                 "DT_Places", "DT_Relations", "DT_Missions"):
         with (tmp_path / f"{name}.csv").open(encoding="utf-8", newline="") as f:
             rows = list(csv.DictReader(f))
         names = [r["Name"] for r in rows]
@@ -27,3 +28,12 @@ def test_export_all_names_unique_and_counts(tmp_path):
             assert {r["Name"]: r["Values"] for r in rows}["G"] == "refus|poste|argent"
         if name == "DT_Dialogues":
             assert len(rows) > 200
+
+
+def test_export_annexes_counts(tmp_path):
+    export_all(DOCS, tmp_path)
+    counts = {}
+    for name in ("DT_Places", "DT_Relations", "DT_Missions"):
+        with (tmp_path / f"{name}.csv").open(encoding="utf-8", newline="") as f:
+            counts[name] = len(list(csv.DictReader(f)))
+    assert counts == {"DT_Places": 8, "DT_Relations": 7, "DT_Missions": 4}

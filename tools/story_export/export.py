@@ -5,7 +5,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 from tools.story_export.dialogues import parse_dialogues
-from tools.story_export.registry import parse_chapters, parse_clues, parse_decisions
+from tools.story_export.registry import (
+    parse_chapters, parse_clues, parse_decisions, parse_missions, parse_places,
+    parse_relations)
 
 
 def write_csv(path, fieldnames, rows):
@@ -46,6 +48,22 @@ def export_all(src, out):
               [{"Name": c.id, "Title": c.title, "Day": c.day,
                 "Minutes": c.minutes, "Decisions": c.decisions}
                for c in parse_chapters(_read(src, "06-chronologie.md"))])
+
+    write_csv(out / "DT_Places.csv",
+              ["Name", "Sector", "Build", "Action", "Transformation"],
+              [{"Name": r.id, "Sector": r.sector, "Build": r.build,
+                "Action": r.action, "Transformation": r.transformation}
+               for r in parse_places(_read(src, "15-londres.md"))])
+    write_csv(out / "DT_Relations.csv",
+              ["Name", "Moment", "Initiative", "Gabriel", "Sofia"],
+              [{"Name": r.id, "Moment": r.moment, "Initiative": r.initiative,
+                "Gabriel": r.gabriel, "Sofia": r.sofia}
+               for r in parse_relations(_read(src, "16-relations.md"))])
+    write_csv(out / "DT_Missions.csv",
+              ["Name", "Title", "Minutes", "When", "Who", "Trace"],
+              [{"Name": r.id, "Title": r.title, "Minutes": r.minutes,
+                "When": r.when, "Who": r.who, "Trace": r.trace}
+               for r in parse_missions(_read(src, "18-missions-secondaires.md"))])
 
 
 if __name__ == "__main__":

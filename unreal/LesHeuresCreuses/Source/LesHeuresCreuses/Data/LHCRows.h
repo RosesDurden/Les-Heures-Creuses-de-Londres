@@ -53,3 +53,38 @@ struct FLHCDecisionRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Location;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Values;
 };
+
+USTRUCT(BlueprintType)
+struct FLHCPlaceRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Sector;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Build;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Action;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Transformation;
+};
+
+USTRUCT(BlueprintType)
+struct FLHCRelationRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Moment;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Initiative;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Gabriel;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Sofia;
+};
+
+/** Histoires secondaires facultatives. Trace : drapeau de mise en scène, sans effet sur la fin. */
+USTRUCT(BlueprintType)
+struct FLHCMissionRow : public FTableRowBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Title;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) int32 Minutes = 0;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText When;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FText Who;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString Trace;
+};
