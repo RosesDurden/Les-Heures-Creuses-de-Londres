@@ -24,7 +24,7 @@ TABLES = {  # table -> structure de ligne
 }
 
 REPO = os.path.normpath(os.path.join(PROJECT, "..", ".."))
-DATA_OUT = os.path.join(PROJECT, "Content", "Londres")
+DATA_OUT = os.path.join(PROJECT, "Data", "Londres")  # hors de Content : l'éditeur proposerait d'importer les JSON
 
 def log(msg):
     unreal.log("[LHC setup] " + msg)

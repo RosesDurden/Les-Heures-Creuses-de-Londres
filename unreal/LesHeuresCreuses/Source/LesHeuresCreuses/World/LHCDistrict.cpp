@@ -46,7 +46,7 @@ void ALHCDistrict::BeginPlay()
 
 bool ALHCDistrict::Build()
 {
-	const FString Path = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Londres"), DataFile);
+	const FString Path = FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Londres"), DataFile);
 	FString Text;
 	if (DataFile.IsEmpty() || !FFileHelper::LoadFileToString(Text, *Path)) { return false; }
 

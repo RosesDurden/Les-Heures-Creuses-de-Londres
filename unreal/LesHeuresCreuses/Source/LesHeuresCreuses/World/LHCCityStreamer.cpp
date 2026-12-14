@@ -36,7 +36,7 @@ void ALHCCityStreamer::BeginPlay()
 {
 	Super::BeginPlay();
 	TArray<FString> Files;
-	IFileManager::Get().FindFiles(Files, *FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Londres"), TEXT("T_*.json")), true, false);
+	IFileManager::Get().FindFiles(Files, *FPaths::Combine(FPaths::ProjectDir(), TEXT("Data"), TEXT("Londres"), TEXT("T_*.json")), true, false);
 	for (const FString& F : Files)
 	{
 		FIntPoint T;
@@ -44,7 +44,7 @@ void ALHCCityStreamer::BeginPlay()
 	}
 	if (Available.Num() == 0)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("ALHCCityStreamer : aucune tuile dans Content/Londres. Lancez Scripts/setup_londres.py."));
+		UE_LOG(LogTemp, Warning, TEXT("ALHCCityStreamer : aucune tuile dans Data/Londres. Lancez Scripts/setup_londres.py."));
 	}
 }
 

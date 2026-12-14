@@ -1,6 +1,6 @@
 """Télécharge et convertit Londres : tuiles de 500 m (T_i_j.json), la Tamise et les monuments.
 
-python -m tools.london_data.build --out unreal/LesHeuresCreuses/Content/Londres [--force]
+python -m tools.london_data.build --out unreal/LesHeuresCreuses/Data/Londres [--force]
 Les blocs téléchargés sont mis en cache dans <out>/_cache : une relance reprend où elle s'était arrêtée.
 """
 import argparse

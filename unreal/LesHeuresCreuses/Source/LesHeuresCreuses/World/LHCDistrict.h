@@ -6,7 +6,7 @@
 
 class UProceduralMeshComponent;
 
-/** Quartier de Londres : lit Content/Londres/<DataFile> (généré depuis OpenStreetMap) et construit
+/** Quartier de Londres : lit Data/Londres/<DataFile> (généré depuis OpenStreetMap) et construit
  *  bâtiments (collision), rues et fleuve (sans collision) au lancement du jeu. */
 UCLASS()
 class LESHEURESCREUSES_API ALHCDistrict : public AActor
@@ -16,7 +16,7 @@ class LESHEURESCREUSES_API ALHCDistrict : public AActor
 public:
 	ALHCDistrict();
 
-	/** Nom de fichier dans Content/Londres, par exemple « P3.json » ou « Thames.json ». */
+	/** Nom de fichier dans Data/Londres, par exemple « P3.json » ou « Thames.json ». */
 	UPROPERTY(EditAnywhere, Category = "Londres") FString DataFile;
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UProceduralMeshComponent> Mesh;

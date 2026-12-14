@@ -6,7 +6,7 @@
 
 class ALHCDistrict;
 
-/** Charge/décharge les tuiles de 500 m (Content/Londres/T_i_j.json) autour du joueur. */
+/** Charge/décharge les tuiles de 500 m (Data/Londres/T_i_j.json) autour du joueur. */
 UCLASS()
 class LESHEURESCREUSES_API ALHCCityStreamer : public AActor
 {
