@@ -20,7 +20,12 @@ Ligne de commande :
 ## Balade dans Londres (niveau `L_Londres`)
 Le niveau est assemblé dans l'éditeur (fichier `.umap`, non généré par le code). Le jeu utilise déjà `ALHCGameMode` (`DefaultEngine.ini`).
 
-### Construire le niveau
+### Mise en place automatique (recommandé)
+Après compilation, éditeur ouvert : *Tools > Execute Python Script* → `Scripts/setup_londres.py`
+(ou, éditeur fermé : `UnrealEditor-Cmd.exe <chemin>\LesHeuresCreuses.uproject -ExecutePythonScript="<chemin>\Scripts\setup_londres.py" -unattended`).
+Le script importe les 7 Data Tables dans `/Game/Data`, construit `L_Londres` (sol, Tamise, 3 ponts, 8 secteurs, 8 cinématiques, départ au Centre) et l'enregistre. Ensuite : **Play (Alt+P)**. Relançable à volonté. Les plugins Python sont activés dans le `.uproject` (l'éditeur proposera de redémarrer la première fois).
+
+### Construire le niveau à la main (repli)
 1. Importer `DT_Places` et `DT_Dialogues` dans `Content/Data/` (voir plus haut ; noms exacts `DT_Places`, `DT_Dialogues`).
 2. *File > New Level > Basic*, enregistrer sous `Content/Maps/L_Londres`. Garder un sol (gros plan 3000 × 3000 m ou plusieurs cubes aplatis) et un **PlayerStart**.
 3. Placer 8 **LHCSectorVolume** (Place Actors > chercher « LHCSectorVolume ») ; renseigner `PlaceId` et la position en mètres (X nord, Y est ; ×100 pour les unités Unreal) :
