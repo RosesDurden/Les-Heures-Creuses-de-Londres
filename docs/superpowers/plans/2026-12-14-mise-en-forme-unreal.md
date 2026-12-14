@@ -10,6 +10,18 @@
 
 **Spec:** `docs/histoire/README.md` (sommaire), `docs/histoire/05-dialogues.md` (D01–D18), `docs/histoire/14-choix-consequences.md` (registre, règles, fonction `fin`, comptes 35/629/328/72/88/1152), `docs/histoire/17-indices.md` (I01…), `docs/histoire/06-chronologie.md` (chapitres, durées).
 
+## Statut (2026-12-14)
+
+Tâches 1 à 6 réalisées. `pytest tools/story_export` : 10 tests verts. Les 6 tests d'automatisation Unreal 5.8 (`LesHeuresCreuses.*`) passent sur le poste de l'équipe.
+
+Écarts avec le plan initial :
+- Les valeurs autorisées des décisions sont en dur dans `LHCDecisionSubsystem.cpp` (miroir de `14-choix-consequences.md`), au lieu d'être lues dans `DT_Decisions`.
+- Les CSV sont générés dans `story-data/` puis copiés dans `Content/Data/` du projet Unreal.
+- `Build.cs` ajoute `ModuleDirectory` aux chemins d'include. Les tests du sous-système utilisent une `UGameInstance` comme Outer.
+- Reste à faire : import des quatre Data Tables dans l'éditeur (assets `.uasset`) et PR vers `develop`.
+
+---
+
 ## Global Constraints
 
 - Branches : `main` = prod, `develop` = recette, `feature/<nom>` = développement. Toute PR va de `feature/<nom>` vers `develop`, jamais vers `main`. Cette branche : `feature/mise-en-forme-unreal`.
